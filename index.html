@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新能源导航站 | New Energy Hub</title>
+    <meta name="description" content="汇集光伏、风电、储能、氢能、电动汽车等领域的权威资源与数据平台">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f1a;
+            --surface: #111827;
+            --surface-hover: #1a2236;
+            --border: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-green: #22c55e;
+            --accent-blue: #3b82f6;
+            --accent-amber: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition-base: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --highlight-bg: rgba(34, 197, 94, 0.35);
+            --highlight-text: #4ade80;
+        }
+        body.light-theme {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --accent-green: #16a34a;
+            --accent-blue: #2563eb;
+            --accent-amber: #d97706;
+            --accent-cyan: #0891b2;
+            --accent-rose: #e11d48;
+            --accent-violet: #7c3aed;
+            --highlight-bg: rgba(22, 163, 74, 0.25);
+            --highlight-text: #15803d;
+        }
+        body.light-theme .card:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 0 15px rgba(34, 197, 94, 0.08);
+        }
+        body.light-theme .news-banner {
+            background: rgba(34, 197, 94, 0.05);
+            border-color: rgba(34, 197, 94, 0.15);
+        }
+        body.light-theme .search-bar input {
+            background: #fff;
+            color: #0f172a;
+        }
+        body.light-theme .filter-tag {
+            background: #fff;
+        }
+        body.light-theme .filter-tag.active {
+            background: rgba(34, 197, 94, 0.12);
+        }
+        body.light-theme .stat-card {
+            background: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Noto Sans SC', 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        /* 进度条 */
+        #topProgressBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan), var(--accent-blue));
+            z-index: 10000;
+            width: 100%;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.08s linear;
+            border-radius: 0 2px 2px 0;
+            pointer-events: none;
+        }
+
+        /* 回到顶部 */
+        #backToTop {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+            box-shadow: var(--shadow);
+        }
+        #backToTop.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        #backToTop:hover {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+        #backToTop svg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg);
+        }
+        #backToTop .progress-ring {
+            fill: none;
+            stroke: var(--accent-green);
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-dasharray: 138.23;
+            stroke-dashoffset: 138.23;
+            transition: stroke-dashoffset 0.15s linear;
+        }
+        #backToTop .arrow {
+            position: relative;
+            z-index: 1;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            transition: color 0.3s;
+            pointer-events: none;
+        }
+        #backToTop:hover .arrow {
+            color: var(--accent-green);
+        }
+
+        /* 快捷键提示 */
+        .shortcut-hint {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            z-index: 9996;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s ease;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        .shortcut-hint.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .shortcut-hint kbd {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 0.75rem;
+            font-family: inherit;
+            color: var(--accent-green);
+            margin: 0 2px;
+        }
+
+        /* 主题切换 */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10001;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: var(--shadow);
+            transition: all var(--transition-base);
+            color: var(--text-primary);
+        }
+        .theme-toggle:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+        .theme-toggle .tt-label {
+            position: absolute;
+            right: 54px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            color: var(--text-secondary);
+        }
+        .theme-toggle:hover .tt-label {
+            opacity: 1;
+        }
+
+        /* 最近访问 */
+        .recent-panel {
+            position: fixed;
+            bottom: 100px;
+            right: 32px;
+            width: 300px;
+            max-height: 400px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 9997;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transition: opacity 0.25s;
+            opacity: 0;
+        }
+        .recent-panel.visible {
+            display: flex;
+            opacity: 1;
+        }
+        .recent-panel-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .recent-panel-header button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: color 0.2s;
+            font-family: inherit;
+        }
+        .recent-panel-header button:hover {
+            color: var(--accent-rose);
+        }
+        .recent-list {
+            overflow-y: auto;
+            flex: 1;
+            padding: 8px;
+        }
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+        }
+        .recent-item:hover {
+            background: var(--surface-hover);
+        }
+        .recent-item .recent-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            width: 28px;
+            text-align: center;
+        }
+        .recent-item .recent-title {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .recent-item .recent-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .recent-toggle {
+            position: fixed;
+            bottom: 100px;
+            right: 32px;
+            width: 50px;
+            height: 50px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            z-index: 9997;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: all var(--transition-base);
+            color: var(--text-primary);
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+        .recent-toggle.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        .recent-toggle:hover {
+            border-color: var(--accent-green);
+        }
+        .recent-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-rose);
+            border-radius: 50%;
+            font-size: 0.65rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: var(--surface);
+            border: 1px solid var(--accent-green);
+            border-radius: var(--radius-sm);
+            padding: 12px 20px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            z-index: 10002;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            border-color: var(--accent-green);
+        }
+        .toast.info {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #0a0f1a 0%, #111827 50%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 50px 20px 36px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.4s;
+        }
+        body.light-theme .hero {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        .hero canvas#particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.2);
+            animation: iconGlow 3s ease-in-out infinite;
+        }
+        @keyframes iconGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(34, 197, 94, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(34, 197, 94, 0.45), 0 0 80px rgba(6, 182, 212, 0.25);
+            }
+        }
+        .hero h1 {
+            font-size: clamp(1.7rem, 4vw, 2.3rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        body.light-theme .hero h1 {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* 搜索 */
+        .search-wrapper {
+            max-width: 560px;
+            margin: 24px auto 0;
+            position: relative;
+            z-index: 2;
+        }
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 13px 95px 13px 44px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: all var(--transition-base);
+        }
+        .search-bar input:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+        .search-bar .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.95rem;
+            opacity: 0.5;
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .search-bar input:focus~.search-icon {
+            opacity: 0.9;
+        }
+        .search-bar .clear-btn,
+        .search-bar .voice-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            z-index: 1;
+            padding: 6px 8px;
+            border-radius: 50%;
+            transition: color 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+        }
+        .search-bar .clear-btn {
+            right: 42px;
+            display: none;
+        }
+        .search-bar .voice-btn {
+            right: 8px;
+        }
+        .search-bar .voice-btn:hover {
+            color: var(--accent-green);
+            background: rgba(34, 197, 94, 0.1);
+        }
+        .search-bar .clear-btn.visible {
+            display: flex;
+        }
+        .search-bar .voice-btn.listening {
+            color: var(--accent-rose);
+            animation: pulseVoice 0.8s infinite;
+        }
+        @keyframes pulseVoice {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(244, 63, 94, 0);
+            }
+        }
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 10;
+            display: none;
+            overflow: hidden;
+        }
+        .search-dropdown.active {
+            display: block;
+            animation: dropdownIn 0.2s ease-out;
+        }
+        @keyframes dropdownIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .search-dropdown .dd-section {
+            padding: 12px 16px;
+        }
+        .search-dropdown .dd-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        .search-dropdown .dd-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .search-dropdown .dd-item:hover {
+            background: var(--surface-hover);
+        }
+        .search-dropdown .dd-item .remove-history {
+            margin-left: auto;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            padding: 2px 6px;
+        }
+        .search-dropdown .dd-item:hover .remove-history {
+            opacity: 1;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px 40px;
+        }
+
+        /* 统计看板 */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 16px;
+            text-align: center;
+            transition: all var(--transition-base);
+            cursor: default;
+        }
+        .stat-card:hover {
+            border-color: rgba(34, 197, 94, 0.3);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        .stat-card .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .stat-card .stat-change {
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+        .stat-card .stat-change.up {
+            color: var(--accent-green);
+        }
+        .stat-card .stat-change.down {
+            color: var(--accent-rose);
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .filter-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-right: 4px;
+            flex-shrink: 0;
+        }
+        .filter-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all var(--transition-base);
+            white-space: nowrap;
+            font-family: inherit;
+            user-select: none;
+        }
+        .filter-tag:hover {
+            border-color: rgba(34, 197, 94, 0.4);
+            color: var(--text-primary);
+            background: rgba(34, 197, 94, 0.05);
+        }
+        .filter-tag.active {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+        .filter-tag.fav-filter.active {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: var(--accent-amber);
+            color: var(--accent-amber);
+        }
+        .random-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            border: 1px dashed var(--accent-cyan);
+            background: transparent;
+            color: var(--accent-cyan);
+            transition: all 0.3s;
+            margin-left: auto;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .random-btn:hover {
+            background: rgba(6, 182, 212, 0.1);
+            border-style: solid;
+        }
+        .export-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            border: 1px dashed var(--accent-amber);
+            background: transparent;
+            color: var(--accent-amber);
+            transition: all 0.3s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .export-btn:hover {
+            background: rgba(245, 158, 11, 0.1);
+            border-style: solid;
+        }
+
+        /* 分区 */
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .section-count {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        /* 卡片网格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            transition: all var(--transition-base);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+            outline-offset: 2px;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+            opacity: 0;
+            transition: opacity var(--transition-base);
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(34, 197, 94, 0.35);
+            box-shadow: var(--shadow-lg);
+        }
+        .card:hover::before {
+            opacity: 1;
+        }
+        .card>* {
+            position: relative;
+            z-index: 1;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .card-favicon {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+            flex: 1;
+            line-height: 1.3;
+        }
+        .card-domain {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-tag {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--accent-green);
+        }
+        .card-tag.blue {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+        .card-tag.amber {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-amber);
+        }
+        .card-tag.cyan {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent-cyan);
+        }
+        .card-tag.rose {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--accent-rose);
+        }
+        .card-tag.violet {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-violet);
+        }
+
+        /* 卡片操作按钮 */
+        .card-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 4px;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: all var(--transition-base);
+            pointer-events: none;
+        }
+        .card:hover .card-actions {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .card-actions button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .card-actions button:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(34, 197, 94, 0.08);
+        }
+        .card-actions .fav-btn-action.favorited {
+            border-color: var(--accent-amber);
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.2);
+            animation: favPop 0.4s ease-out;
+        }
+        @keyframes favPop {
+            0% {
+                transform: scale(0.6);
+            }
+            50% {
+                transform: scale(1.3);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 高亮 */
+        .search-highlight {
+            background: var(--highlight-bg);
+            color: var(--highlight-text);
+            border-radius: 2px;
+            padding: 0 1px;
+            font-weight: 500;
+        }
+
+        /* 无结果 */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            display: none;
+        }
+        .no-results.visible {
+            display: block;
+        }
+        .no-results .nr-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* 新闻横幅 */
+        .news-banner {
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.08), rgba(6, 182, 212, 0.08));
+            border: 1px solid rgba(34, 197, 94, 0.15);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all var(--transition-base);
+        }
+        .news-banner .badge {
+            background: var(--accent-green);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            animation: badgePulse 2s infinite;
+            flex-shrink: 0;
+        }
+        @keyframes badgePulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.08);
+            }
+        }
+        .news-banner a {
+            color: var(--text-primary);
+            text-decoration: none;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .news-banner a:hover {
+            color: var(--accent-green);
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        footer .footer-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        footer .footer-stats span {
+            opacity: 0.7;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .section-count {
+                display: none;
+            }
+            .recent-panel {
+                right: 10px;
+                bottom: 80px;
+                width: 260px;
+                max-height: 320px;
+            }
+            .recent-toggle {
+                right: 10px;
+                bottom: 80px;
+            }
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+            }
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 12px 10px;
+            }
+            .stat-card .stat-value {
+                font-size: 1.4rem;
+            }
+            .filter-bar {
+                gap: 6px;
+            }
+            .filter-tag {
+                padding: 5px 10px;
+                font-size: 0.75rem;
+            }
+            .card-actions {
+                opacity: 1;
+                transform: translateY(0);
+                pointer-events: auto;
+            }
+            .shortcut-hint {
+                bottom: 16px;
+                font-size: 0.7rem;
+                gap: 8px;
+                padding: 8px 14px;
+            }
+        }
+        @media (max-width: 400px) {
+            .stats-section {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .stat-card .stat-value {
+                font-size: 1.2rem;
+            }
+            .stat-card .stat-label {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+    <base target="_blank">
+</head>
+<body>
+
+    <div id="topProgressBar" aria-hidden="true"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 主题切换 -->
+    <button class="theme-toggle" id="themeToggle" aria-label="切换深色/浅色主题" title="切换主题">
+        🌓<span class="tt-label">切换主题 (Ctrl+T)</span>
+    </button>
+
+    <!-- 最近访问 -->
+    <button class="recent-toggle" id="recentToggle" aria-label="最近访问" title="最近访问">
+        🕘<span class="recent-badge" id="recentBadge" style="display:none;">0</span>
+    </button>
+    <div class="recent-panel" id="recentPanel">
+        <div class="recent-panel-header">
+            <span>🕘 最近访问</span>
+            <button id="clearRecentBtn">清空</button>
+        </div>
+        <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- 快捷键提示 -->
+    <div class="shortcut-hint" id="shortcutHint">
+        <span><kbd>/</kbd> 搜索</span>
+        <span><kbd>Esc</kbd> 清除</span>
+        <span><kbd>Ctrl+T</kbd> 主题</span>
+        <span><kbd>Ctrl+E</kbd> 导出</span>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero" id="hero">
+        <canvas id="particleCanvas" aria-hidden="true"></canvas>
+        <div class="hero-content">
+            <div class="hero-icon" aria-hidden="true">⚡</div>
+            <h1>新能源导航站</h1>
+            <p>汇集光伏、风电、储能、氢能、电动汽车等领域的权威资源与数据平台</p>
+            <div class="search-wrapper" id="searchWrapper">
+                <div class="search-bar">
+                    <span class="search-icon" aria-hidden="true">🔍</span>
+                    <input type="search" id="searchInput" placeholder="搜索资源... 试试输入"光伏" 或 "储能" (按 / 快速聚焦)" autocomplete="off" aria-label="搜索新能源资源">
+                    <button class="clear-btn" id="clearSearchBtn" aria-label="清除搜索">✕</button>
+                    <button class="voice-btn" id="voiceBtn" aria-label="语音搜索" title="语音搜索">🎤</button>
+                </div>
+                <div class="search-dropdown" id="searchDropdown">
+                    <div class="dd-section" id="historySection" style="display:none;">
+                        <div class="dd-label">📜 最近搜索</div>
+                        <div id="historyList"></div>
+                    </div>
+                    <div class="dd-section">
+                        <div class="dd-label">🔥 热门搜索</div>
+                        <div class="dd-item hot" data-query="光伏"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-rose);flex-shrink:0;"></span> 光伏</div>
+                        <div class="dd-item hot" data-query="储能"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-rose);flex-shrink:0;"></span> 储能</div>
+                        <div class="dd-item hot" data-query="氢能"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-rose);flex-shrink:0;"></span> 氢能</div>
+                        <div class="dd-item hot" data-query="风电"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-rose);flex-shrink:0;"></span> 风电</div>
+                        <div class="dd-item hot" data-query="充电桩"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-rose);flex-shrink:0;"></span> 充电桩</div>
+                        <div class="dd-item hot" data-query="碳市场"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent-rose);flex-shrink:0;"></span> 碳市场</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- 新闻 -->
+        <aside class="news-banner">
+            <span class="badge">HOT</span>
+            <a href="http://www.nea.gov.cn" rel="noopener noreferrer">📢 国家能源局：正在研究制定2026年新能源消纳工作方案 →</a>
+        </aside>
+
+        <!-- 数据看板 -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-value">1,200+GW</div>
+                <div class="stat-label">中国风光累计装机</div>
+                <div class="stat-change up">▲ 2025年突破</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">¥78.5</div>
+                <div class="stat-label">全国碳市场均价 (元/吨)</div>
+                <div class="stat-change up">▲ 较年初+12%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">0.68</div>
+                <div class="stat-label">光伏组件均价 (元/W)</div>
+                <div class="stat-change down">▼ 同比下降8%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">51%</div>
+                <div class="stat-label">可再生能源发电占比</div>
+                <div class="stat-change up">▲ 2025年创新高</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">3,200+</div>
+                <div class="stat-label">氢能产业链企业数</div>
+                <div class="stat-change up">▲ 年增35%</div>
+            </div>
+        </div>
+
+        <!-- 筛选 -->
+        <nav class="filter-bar">
+            <span class="filter-label">🔎 筛选：</span>
+            <button class="filter-tag active" data-filter="all">全部</button>
+            <button class="filter-tag" data-filter="policy">📜 政策</button>
+            <button class="filter-tag" data-filter="solar">☀️ 光伏</button>
+            <button class="filter-tag" data-filter="wind">🌬️ 风电</button>
+            <button class="filter-tag" data-filter="storage">🔋 储能</button>
+            <button class="filter-tag" data-filter="hydrogen">💧 氢能</button>
+            <button class="filter-tag" data-filter="ev">🚗 电动</button>
+            <button class="filter-tag" data-filter="data">📊 数据</button>
+            <button class="filter-tag" data-filter="media">📰 媒体</button>
+            <button class="filter-tag fav-filter" data-filter="fav">⭐ 收藏</button>
+            <button class="export-btn" id="exportFavBtn" title="导出收藏为书签 (Ctrl+E)">📤 导出收藏</button>
+            <button class="random-btn" id="randomRecBtn">🎲 随机推荐</button>
+        </nav>
+
+        <!-- 政策法规 -->
+        <section class="section" data-category="policy">
+            <div class="section-header"><div class="section-icon" style="background:rgba(34,197,94,0.1);">📜</div><h2 class="section-title">政策法规</h2><span class="section-count">2个资源</span></div>
+            <div class="grid">
+                <a class="card" href="http://www.nea.gov.cn" data-id="nea" data-keywords="国家能源局 政策 规划 统计 能源">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="nea" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="http://www.nea.gov.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="国家能源局" data-url="http://www.nea.gov.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🏛️</div><div class="card-title">国家能源局</div></div>
+                    <div class="card-domain">nea.gov.cn</div>
+                    <div class="card-desc">国家能源主管部门，发布能源政策、规划、统计数据</div><span class="card-tag">官方权威</span></a>
+                <a class="card" href="https://www.ndrc.gov.cn" data-id="ndrc" data-keywords="发改委 宏观经济 能源战略 价格政策">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="ndrc" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.ndrc.gov.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="国家发改委" data-url="https://www.ndrc.gov.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">⚙️</div><div class="card-title">国家发改委</div></div>
+                    <div class="card-domain">ndrc.gov.cn</div>
+                    <div class="card-desc">宏观经济管理部门，制定能源发展战略、价格政策</div><span class="card-tag">宏观政策</span></a>
+            </div>
+        </section>
+
+        <!-- 光伏 -->
+        <section class="section" data-category="solar">
+            <div class="section-header"><div class="section-icon" style="background:rgba(245,158,11,0.1);">☀️</div><h2 class="section-title">光伏太阳能</h2><span class="section-count">3个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://www.cpv.org.cn" data-id="cpv" data-keywords="光伏行业协会 产业数据 技术标准">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="cpv" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.cpv.org.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="中国光伏行业协会" data-url="https://www.cpv.org.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">☀️</div><div class="card-title">中国光伏行业协会</div></div>
+                    <div class="card-domain">cpv.org.cn</div>
+                    <div class="card-desc">光伏行业权威组织，发布产业数据、技术标准</div><span class="card-tag amber">行业协会</span></a>
+                <a class="card" href="https://www.pvinfo.cn" data-id="pvinfo" data-keywords="PV InfoLink 供应链 价格 产能分析">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="pvinfo" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.pvinfo.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="PV InfoLink" data-url="https://www.pvinfo.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">📈</div><div class="card-title">PV InfoLink</div></div>
+                    <div class="card-domain">pvinfo.cn</div>
+                    <div class="card-desc">全球光伏供应链价格数据、产能分析</div><span class="card-tag amber">市场数据</span></a>
+                <a class="card" href="https://www.solarbe.com" data-id="solarbe" data-keywords="索比光伏网 光伏新闻 行情 资讯">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="solarbe" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.solarbe.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="索比光伏网" data-url="https://www.solarbe.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">☀️</div><div class="card-title">索比光伏网</div></div>
+                    <div class="card-domain">solarbe.com</div>
+                    <div class="card-desc">光伏行业知名媒体，每日行情、政策解读、项目跟踪</div><span class="card-tag amber">行业媒体</span></a>
+            </div>
+        </section>
+
+        <!-- 风电 -->
+        <section class="section" data-category="wind">
+            <div class="section-header"><div class="section-icon" style="background:rgba(59,130,246,0.1);">🌬️</div><h2 class="section-title">风力发电</h2><span class="section-count">2个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://www.cwea.org.cn" data-id="cwea" data-keywords="风能协会 装机统计 海上风电 报告">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="cwea" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.cwea.org.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="中国风能协会" data-url="https://www.cwea.org.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🌬️</div><div class="card-title">中国风能协会</div></div>
+                    <div class="card-domain">cwea.org.cn</div>
+                    <div class="card-desc">风能行业权威组织，风电装机统计、海上风电报告</div><span class="card-tag blue">行业协会</span></a>
+                <a class="card" href="https://www.gwec.net" data-id="gwec" data-keywords="GWEC 全球风能理事会 国际市场 报告">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="gwec" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.gwec.net" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="GWEC全球风能理事会" data-url="https://www.gwec.net" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🌍</div><div class="card-title">GWEC全球风能理事会</div></div>
+                    <div class="card-domain">gwec.net</div>
+                    <div class="card-desc">全球风能行业权威机构，年度报告、市场展望</div><span class="card-tag blue">国际组织</span></a>
+            </div>
+        </section>
+
+        <!-- 储能 -->
+        <section class="section" data-category="storage">
+            <div class="section-header"><div class="section-icon" style="background:rgba(6,182,212,0.1);">🔋</div><h2 class="section-title">储能技术</h2><span class="section-count">2个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://www.cnesa.org.cn" data-id="cnesa" data-keywords="储能分会 产业白皮书 项目数据库">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="cnesa" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.cnesa.org.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="储能应用分会" data-url="https://www.cnesa.org.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🔋</div><div class="card-title">储能应用分会</div></div>
+                    <div class="card-domain">cnesa.org.cn</div>
+                    <div class="card-desc">储能行业权威组织，发布产业白皮书、项目数据库</div><span class="card-tag cyan">行业协会</span></a>
+                <a class="card" href="https://www.escn.com.cn" data-id="escn" data-keywords="储能网 储能新闻 技术 市场 政策">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="escn" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.escn.com.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="中国储能网" data-url="https://www.escn.com.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🔋</div><div class="card-title">中国储能网</div></div>
+                    <div class="card-domain">escn.com.cn</div>
+                    <div class="card-desc">储能行业综合资讯平台，技术动态、市场分析</div><span class="card-tag cyan">行业媒体</span></a>
+            </div>
+        </section>
+
+        <!-- 氢能 -->
+        <section class="section" data-category="hydrogen">
+            <div class="section-header"><div class="section-icon" style="background:rgba(139,92,246,0.1);">💧</div><h2 class="section-title">氢能与燃料电池</h2><span class="section-count">2个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://www.china-hydrogen.org" data-id="chinah2" data-keywords="氢能联盟 白皮书 标准体系">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="chinah2" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.china-hydrogen.org" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="中国氢能联盟" data-url="https://www.china-hydrogen.org" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">💧</div><div class="card-title">中国氢能联盟</div></div>
+                    <div class="card-domain">china-hydrogen.org</div>
+                    <div class="card-desc">国家级氢能产业平台，发布白皮书、标准体系</div><span class="card-tag violet">产业联盟</span></a>
+                <a class="card" href="https://www.hydrogenfuelcellinfo.com" data-id="hfcinfo" data-keywords="氢燃料电池 资讯 技术 产业链">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="hfcinfo" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.hydrogenfuelcellinfo.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="氢燃料电池资讯网" data-url="https://www.hydrogenfuelcellinfo.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">💧</div><div class="card-title">氢燃料电池资讯网</div></div>
+                    <div class="card-domain">hydrogenfuelcellinfo.com</div>
+                    <div class="card-desc">氢能与燃料电池行业资讯、技术进展、政策跟踪</div><span class="card-tag violet">行业媒体</span></a>
+            </div>
+        </section>
+
+        <!-- 电动汽车 -->
+        <section class="section" data-category="ev">
+            <div class="section-header"><div class="section-icon" style="background:rgba(244,63,94,0.1);">🚗</div><h2 class="section-title">电动汽车与充电</h2><span class="section-count">3个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://www.ev100.org.cn" data-id="ev100" data-keywords="百人会 电动汽车 智库 政策研究 技术路线">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="ev100" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.ev100.org.cn" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="中国电动汽车百人会" data-url="https://www.ev100.org.cn" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🚗</div><div class="card-title">中国电动汽车百人会</div></div>
+                    <div class="card-domain">ev100.org.cn</div>
+                    <div class="card-desc">电动汽车领域高端智库，政策研究、技术路线</div><span class="card-tag rose">智库</span></a>
+                <a class="card" href="https://www.chinastakes.com" data-id="chinastakes" data-keywords="充电桩 充电基础设施 充电网络">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="chinastakes" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.chinastakes.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="中国充电桩网" data-url="https://www.chinastakes.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🔌</div><div class="card-title">中国充电桩网</div></div>
+                    <div class="card-domain">chinastakes.com</div>
+                    <div class="card-desc">充电基础设施行业平台，数据统计、运营商动态</div><span class="card-tag rose">行业平台</span></a>
+                <a class="card" href="https://www.d1ev.com" data-id="d1ev" data-keywords="第一电动 电动汽车 新闻 评测 导购">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="d1ev" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.d1ev.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="第一电动网" data-url="https://www.d1ev.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🚙</div><div class="card-title">第一电动网</div></div>
+                    <div class="card-domain">d1ev.com</div>
+                    <div class="card-desc">新能源汽车行业媒体，新车资讯、行业深度报道</div><span class="card-tag rose">行业媒体</span></a>
+            </div>
+        </section>
+
+        <!-- 数据与研报 -->
+        <section class="section" data-category="data">
+            <div class="section-header"><div class="section-icon" style="background:rgba(255,255,255,0.05);">📊</div><h2 class="section-title">数据与研报</h2><span class="section-count">3个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://about.bnef.com" data-id="bnef" data-keywords="BloombergNEF 投资 市场趋势 技术成本 预测">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="bnef" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://about.bnef.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="BloombergNEF" data-url="https://about.bnef.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">📈</div><div class="card-title">BloombergNEF</div></div>
+                    <div class="card-domain">about.bnef.com</div>
+                    <div class="card-desc">全球新能源投资、市场趋势、技术成本预测</div><span class="card-tag">金融数据</span></a>
+                <a class="card" href="https://www.irena.org" data-id="irena" data-keywords="IRENA 国际可再生能源署 统计数据 报告">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="irena" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.irena.org" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="IRENA国际可再生能源署" data-url="https://www.irena.org" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">🌐</div><div class="card-title">IRENA国际可再生能源署</div></div>
+                    <div class="card-domain">irena.org</div>
+                    <div class="card-desc">全球可再生能源统计数据、成本分析、政策数据库</div><span class="card-tag">国际数据</span></a>
+                <a class="card" href="https://www.ceicdata.com" data-id="ceic" data-keywords="CEIC 宏观经济 能源数据 中国统计">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="ceic" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.ceicdata.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="CEIC宏观经济数据" data-url="https://www.ceicdata.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">📊</div><div class="card-title">CEIC宏观经济数据</div></div>
+                    <div class="card-domain">ceicdata.com</div>
+                    <div class="card-desc">中国及全球能源生产消费数据、电力统计</div><span class="card-tag">统计数据</span></a>
+            </div>
+        </section>
+
+        <!-- 行业媒体 -->
+        <section class="section" data-category="media">
+            <div class="section-header"><div class="section-icon" style="background:rgba(255,255,255,0.05);">📰</div><h2 class="section-title">行业媒体</h2><span class="section-count">3个资源</span></div>
+            <div class="grid">
+                <a class="card" href="https://www.in-en.com" data-id="inen" data-keywords="国际能源网 综合 电力 光伏 储能 资讯">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="inen" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.in-en.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="国际能源网" data-url="https://www.in-en.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">📰</div><div class="card-title">国际能源网</div></div>
+                    <div class="card-domain">in-en.com</div>
+                    <div class="card-desc">综合能源资讯平台，覆盖电力、光伏、储能</div><span class="card-tag">综合媒体</span></a>
+                <a class="card" href="https://www.21jingji.com" data-id="21jingji" data-keywords="21世纪经济报道 能源财经 碳市场 ESG">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="21jingji" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.21jingji.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="21世纪经济报道" data-url="https://www.21jingji.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">📰</div><div class="card-title">21世纪经济报道</div></div>
+                    <div class="card-domain">21jingji.com</div>
+                    <div class="card-desc">能源财经深度报道、碳市场追踪、ESG分析</div><span class="card-tag">财经媒体</span></a>
+                <a class="card" href="https://www.jiemian.com" data-id="jiemian" data-keywords="界面新闻 能源频道 新能源 快讯">
+                    <div class="card-actions">
+                        <button class="fav-btn-action" data-favid="jiemian" title="收藏">⭐</button>
+                        <button class="copy-btn-action" data-url="https://www.jiemian.com" title="复制链接">📋</button>
+                        <button class="share-btn-action" data-title="界面新闻·能源频道" data-url="https://www.jiemian.com" title="分享">🔗</button>
+                    </div>
+                    <div class="card-header"><div class="card-favicon">📰</div><div class="card-title">界面新闻·能源频道</div></div>
+                    <div class="card-domain">jiemian.com</div>
+                    <div class="card-desc">能源行业快讯、深度分析、企业动态</div><span class="card-tag">综合媒体</span></a>
+            </div>
+        </section>
+
+        <div class="no-results" id="noResults"><span class="nr-icon">😕</span>未找到匹配的资源，试试其他关键词吧</div>
+    </main>
+
+    <button id="backToTop" aria-label="回到顶部">
+        <svg viewBox="0 0 50 50"><circle class="progress-ring" cx="25" cy="25" r="22"/></svg>
+        <span class="arrow">▲</span>
+    </button>
+
+    <footer>
+        <p>新能源导航站 · 持续更新中 · 共收录 <strong id="totalCount">20</strong> 个资源</p>
+        <div class="footer-stats">
+            <span>🕒 数据更新于 2026年6月</span>
+            <span>📌 按 <kbd>/</kbd> 快速搜索</span>
+        </div>
+    </footer>
+
+    <script>
+        (function() {
+            // ============ DOM引用 ============
+            const body = document.body;
+            const themeToggle = document.getElementById('themeToggle');
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const voiceBtn = document.getElementById('voiceBtn');
+            const dropdown = document.getElementById('searchDropdown');
+            const historyList = document.getElementById('historyList');
+            const historySection = document.getElementById('historySection');
+            const noResults = document.getElementById('noResults');
+            const backToTopBtn = document.getElementById('backToTop');
+            const progressRing = backToTopBtn.querySelector('.progress-ring');
+            const allCards = document.querySelectorAll('.card');
+            const allSections = document.querySelectorAll('.section');
+            const filterTags = document.querySelectorAll('.filter-tag');
+            const toast = document.getElementById('toast');
+            const shortcutHint = document.getElementById('shortcutHint');
+            const totalCountEl = document.getElementById('totalCount');
+            const recentBadge = document.getElementById('recentBadge');
+            const recentPanel = document.getElementById('recentPanel');
+            const recentToggle = document.getElementById('recentToggle');
+            const recentList = document.getElementById('recentList');
+            const exportFavBtn = document.getElementById('exportFavBtn');
+            const randomRecBtn = document.getElementById('randomRecBtn');
+            const particleCanvas = document.getElementById('particleCanvas');
+            const hero = document.getElementById('hero');
+
+            let currentFilter = 'all';
+            let currentSearchQuery = '';
+            let searchHistory = JSON.parse(localStorage.getItem('neHub_searchHistory') || '[]');
+            let favorites = JSON.parse(localStorage.getItem('neHub_favorites') || '[]');
+            let recentVisits = JSON.parse(localStorage.getItem('neHub_recentVisits') || '[]');
+            let toastTimer = null;
+
+            // ============ Toast ============
+            function showToast(msg, type = 'info') {
+                if (toastTimer) clearTimeout(toastTimer);
+                toast.textContent = msg;
+                toast.className = 'toast ' + type + ' show';
+                toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 2200);
+            }
+
+            // ============ 主题 ============
+            function getSystemTheme() { return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' :
+                    'dark'; }
+
+            function applyTheme(theme) {
+                if (theme === 'light') body.classList.add('light-theme');
+                else body.classList.remove('light-theme');
+                themeToggle.textContent = body.classList.contains('light-theme') ? '☀️' : '🌓';
+            }
+            const savedTheme = localStorage.getItem('neHub_theme');
+            if (savedTheme) { applyTheme(savedTheme); } else { applyTheme(getSystemTheme()); }
+            // 监听系统主题变化
+            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+                if (!localStorage.getItem('neHub_theme')) { applyTheme(e.matches ? 'light' : 'dark'); }
+            });
+            themeToggle.addEventListener('click', () => {
+                const isLight = !body.classList.contains('light-theme');
+                const theme = isLight ? 'light' : 'dark';
+                localStorage.setItem('neHub_theme', theme);
+                applyTheme(theme);
+                showToast(isLight ? '☀️ 已切换浅色主题' : '🌙 已切换深色主题', 'info');
+            });
+
+            // ============ 粒子系统 ============
+            const ctx = particleCanvas.getContext('2d');
+            let particles = [];
+            const isMobile = window.innerWidth < 768;
+            const PARTICLE_COUNT = isMobile ? 35 : 65;
+            const CONNECT_DIST = isMobile ? 90 : 140;
+            let mouseX = -1000,
+                mouseY = -1000;
+
+            function resizeCanvas() { const r = hero.getBoundingClientRect();
+                particleCanvas.width = r.width;
+                particleCanvas.height = r.height; }
+            class Particle {
+                constructor() { this.reset();
+                    this.x = Math.random() * particleCanvas.width;
+                    this.y = Math.random() * particleCanvas.height; }
+                reset() { this.x = Math.random() * particleCanvas.width;
+                    this.y = Math.random() * particleCanvas.height;
+                    this.vx = (Math.random() - 0.5) * 0.5;
+                    this.vy = (Math.random() - 0.5) * 0.5;
+                    this.radius = Math.random() * 1.8 + 0.8;
+                    this.alpha = Math.random() * 0.45 + 0.25; }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    const dxM = this.x - mouseX,
+                        dyM = this.y - mouseY,
+                        distM = Math.sqrt(dxM * dxM + dyM * dyM);
+                    if (distM < 110 && distM > 0) { const force = (110 - distM) / 110;
+                        this.vx += (dxM / distM) * force * 0.1;
+                        this.vy += (dyM / distM) * force * 0.1; }
+                    this.vx *= 0.999;
+                    this.vy *= 0.999;
+                    if (this.x < 0) { this.x = 0;
+                        this.vx *= -1; } if (this.x > particleCanvas.width) { this.x = particleCanvas.width;
+                        this.vx *= -1; } if (this.y < 0) { this.y = 0;
+                        this.vy *= -1; } if (this.y > particleCanvas.height) { this.y = particleCanvas.height;
+                        this.vy *= -1; }
+                }
+                draw(ctx) { ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(34,197,94,${this.alpha})`;
+                    ctx.fill(); }
+            }
+
+            function initParticles() { particles = []; for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(
+                new Particle()); }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+                particles.forEach(p => { p.update();
+                    p.draw(ctx); });
+                for (let i = 0; i < particles.length; i++)
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x,
+                            dy = particles[i].y - particles[j].y,
+                            dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < CONNECT_DIST) { ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle =
+                            `rgba(34,197,94,${(1-dist/CONNECT_DIST)*0.18})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke(); }
+                    }
+                requestAnimationFrame(animateParticles);
+            }
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            window.addEventListener('resize', () => { resizeCanvas();
+                initParticles(); });
+            particleCanvas.addEventListener('mousemove', e => { const r = particleCanvas.getBoundingClientRect();
+                mouseX = e.clientX - r.left;
+                mouseY = e.clientY - r.top; });
+            particleCanvas.addEventListener('mouseleave', () => { mouseX = -1000;
+                mouseY = -1000; });
+            particleCanvas.addEventListener('click', function(e) {
+                const rect = particleCanvas.getBoundingClientRect();
+                const cx = e.clientX - rect.left,
+                    cy = e.clientY - rect.top;
+                for (let i = 0; i < 10; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1.2 + Math.random() * 2.5;
+                    const p = new Particle();
+                    p.x = cx;
+                    p.y = cy;
+                    p.vx = Math.cos(angle) * speed;
+                    p.vy = Math.sin(angle) * speed;
+                    p.radius = 1.2 + Math.random() * 1.8;
+                    p.alpha = 0.7;
+                    particles.push(p);
+                    if (particles.length > 100) particles.shift();
+                }
+            });
+
+            // ============ 收藏 ============
+            function saveFav() { localStorage.setItem('neHub_favorites', JSON.stringify(favorites)); }
+
+            function toggleFav(id) {
+                const idx = favorites.indexOf(id);
+                if (idx > -1) { favorites.splice(idx, 1); } else { favorites.push(id); }
+                saveFav();
+                updateFavButtons();
+                if (currentFilter === 'fav') applyAllFilters();
+            }
+
+            function updateFavButtons() {
+                document.querySelectorAll('.fav-btn-action').forEach(b => {
+                    const fid = b.getAttribute('data-favid');
+                    if (favorites.includes(fid)) { b.classList.add('favorited');
+                        b.textContent = '★'; } else { b.classList.remove('favorited');
+                        b.textContent = '⭐'; }
+                });
+            }
+            updateFavButtons();
+
+            // ============ 最近访问 ============
+            function saveRecent() { localStorage.setItem('neHub_recentVisits', JSON.stringify(recentVisits)); }
+
+            function addRecentVisit(card) {
+                const id = card.getAttribute('data-id');
+                const title = card.querySelector('.card-title')?.textContent || '';
+                const icon = card.querySelector('.card-favicon')?.textContent || '🔗';
+                const href = card.getAttribute('href');
+                recentVisits = recentVisits.filter(r => r.id !== id);
+                recentVisits.unshift({ id, title, icon, href, time: Date.now() });
+                if (recentVisits.length > 15) recentVisits.pop();
+                saveRecent();
+                renderRecentList();
+            }
+
+            function renderRecentList() {
+                recentList.innerHTML = recentVisits.map(r => {
+                    const timeAgo = getTimeAgo(r.time);
+                    return `<a class="recent-item" href="${r.href}" target="_blank" data-id="${r.id}">
+                <span class="recent-icon">${r.icon}</span>
+                <span class="recent-title">${r.title}</span>
+                <span class="recent-time">${timeAgo}</span>
+              </a>`;
+                }).join('');
+                const count = recentVisits.length;
+                if (count > 0) {
+                    recentBadge.style.display = 'flex';
+                    recentBadge.textContent = count > 99 ? '99+' : count;
+                    recentToggle.classList.add('visible');
+                } else {
+                    recentBadge.style.display = 'none';
+                    recentToggle.classList.remove('visible');
+                }
+            }
+
+            function getTimeAgo(ts) {
+                const diff = Date.now() - ts;
+                if (diff < 60000) return '刚刚';
+                if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+                if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+                return Math.floor(diff / 86400000) + '天前';
+            }
+            renderRecentList();
+            if (recentVisits.length > 0) recentToggle.classList.add('visible');
+
+            // 点击卡片记录访问
+            document.addEventListener('click', function(e) {
+                const card = e.target.closest('.card');
+                if (card && !e.target.closest('button') && !e.target.closest('.card-actions')) {
+                    addRecentVisit(card);
+                }
+            });
+
+            // 最近访问面板
+            recentToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                recentPanel.classList.toggle('visible');
+            });
+            document.getElementById('clearRecentBtn').addEventListener('click', () => {
+                recentVisits = [];
+                saveRecent();
+                renderRecentList();
+                recentPanel.classList.remove('visible');
+                showToast('🗑️ 最近访问已清空', 'info');
+            });
+            document.addEventListener('click', (e) => {
+                if (!recentPanel.contains(e.target) && e.target !== recentToggle && !recentToggle.contains(e
+                        .target)) {
+                    recentPanel.classList.remove('visible');
+                }
+            });
+
+            // ============ 卡片操作按钮 ============
+            document.addEventListener('click', function(e) {
+                const favBtn = e.target.closest('.fav-btn-action');
+                if (favBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const fid = favBtn.getAttribute('data-favid');
+                    toggleFav(fid);
+                    showToast(favorites.includes(fid) ? '⭐ 已加入收藏' : '已取消收藏', 'success');
+                    return;
+                }
+                const copyBtn = e.target.closest('.copy-btn-action');
+                if (copyBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const url = copyBtn.getAttribute('data-url');
+                    navigator.clipboard.writeText(url).then(() => {
+                        showToast('📋 链接已复制到剪贴板', 'success');
+                    }).catch(() => {
+                        showToast('⚠️ 复制失败，请手动复制', 'info');
+                    });
+                    return;
+                }
+                const shareBtn = e.target.closest('.share-btn-action');
+                if (shareBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const title = shareBtn.getAttribute('data-title');
+                    const url = shareBtn.getAttribute('data-url');
+                    if (navigator.share) {
+                        navigator.share({ title, url }).catch(() => {});
+                    } else {
+                        navigator.clipboard.writeText(title + '\n' + url).then(() => {
+                            showToast('🔗 分享链接已复制（当前浏览器不支持原生分享）', 'info');
+                        }).catch(() => {
+                            showToast('⚠️ 操作失败', 'info');
+                        });
+                    }
+                    return;
+                }
+            });
+
+            // ============ 搜索 ============
+            function highlightText(text, query) {
+                if (!query || query.trim().length < 1) return text;
+                const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(${escaped})`, 'gi');
+                return text.replace(regex,
+                    '<span class="search-highlight">$1</span>');
+            }
+
+            function applyAllFilters() {
+                const query = currentSearchQuery.toLowerCase().trim();
+                let visibleCount = 0;
+                allCards.forEach(card => {
+                    const cardCategory = card.closest('.section')?.getAttribute('data-category') || '';
+                    const cardKeywords = (card.getAttribute('data-keywords') || '').toLowerCase();
+                    const cardTitle = (card.querySelector('.card-title')?.textContent || '').toLowerCase();
+                    const cardDesc = (card.querySelector('.card-desc')?.textContent || '').toLowerCase();
+                    const cardId = card.getAttribute('data-id');
+                    // 恢复原始文本（去除高亮）
+                    const titleEl = card.querySelector('.card-title');
+                    const descEl = card.querySelector('.card-desc');
+                    if (titleEl && titleEl.dataset.original) titleEl.innerHTML = titleEl.dataset.original;
+                    if (descEl && descEl.dataset.original) descEl.innerHTML = descEl.dataset.original;
+                    if (titleEl && !titleEl.dataset.original) titleEl.dataset.original = titleEl.textContent;
+                    if (descEl && !descEl.dataset.original) descEl.dataset.original = descEl.textContent;
+                    // 过滤
+                    let show = true;
+                    if (currentFilter === 'fav') {
+                        show = favorites.includes(cardId);
+                    } else if (currentFilter !== 'all') {
+                        show = cardCategory === currentFilter;
+                    }
+                    if (show && query) {
+                        const haystack = cardKeywords + ' ' + cardTitle + ' ' + cardDesc;
+                        show = haystack.includes(query);
+                    }
+                    if (show) {
+                        card.style.display = '';
+                        visibleCount++;
+                        // 高亮
+                        if (query && titleEl && titleEl.dataset.original) {
+                            titleEl.innerHTML = highlightText(titleEl.dataset.original, query);
+                        }
+                        if (query && descEl && descEl.dataset.original) {
+                            descEl.innerHTML = highlightText(descEl.dataset.original, query);
+                        }
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                // 显示/隐藏分区
+                allSections.forEach(section => {
+                    const visibleCards = section.querySelectorAll('.card[style*="display:"]');
+                    const allHidden = section.querySelectorAll('.card');
+                    let hasVisible = false;
+                    allHidden.forEach(c => { if (c.style.display !== 'none') hasVisible = true; });
+                    section.style.display = hasVisible ? '' : 'none';
+                });
+                // 无结果
+                if (visibleCount === 0) {
+                    noResults.classList.add('visible');
+                } else {
+                    noResults.classList.remove('visible');
+                }
+                // 更新总数
+                totalCountEl.textContent = visibleCount;
+            }
+
+            function performSearch(query) {
+                currentSearchQuery = query;
+                applyAllFilters();
+                if (query.trim()) {
+                    clearBtn.classList.add('visible');
+                } else {
+                    clearBtn.classList.remove('visible');
+                }
+            }
+
+            searchInput.addEventListener('input', () => performSearch(searchInput.value));
+            searchInput.addEventListener('focus', () => {
+                dropdown.classList.add('active');
+                renderHistoryDropdown();
+                shortcutHint.classList.add('visible');
+            });
+            searchInput.addEventListener('blur', () => {
+                setTimeout(() => dropdown.classList.remove('active'), 200);
+                shortcutHint.classList.remove('visible');
+            });
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                performSearch('');
+                searchInput.focus();
+                showToast('🔍 搜索已清除', 'info');
+            });
+
+            function addSearchHistory(query) {
+                if (!query.trim()) return;
+                searchHistory = searchHistory.filter(h => h !== query);
+                searchHistory.unshift(query);
+                if (searchHistory.length > 10) searchHistory.pop();
+                localStorage.setItem('neHub_searchHistory', JSON.stringify(searchHistory));
+                renderHistoryDropdown();
+            }
+
+            function renderHistoryDropdown() {
+                if (searchHistory.length > 0) {
+                    historySection.style.display = '';
+                    historyList.innerHTML = searchHistory.map(h =>
+                        `<div class="dd-item" data-query="${h}">🕒 ${h}<span class="remove-history" data-query="${h}">✕</span></div>`
+                    ).join('');
+                } else {
+                    historySection.style.display = 'none';
+                }
+            }
+
+            // 下拉点击
+            dropdown.addEventListener('click', function(e) {
+                const item = e.target.closest('.dd-item');
+                const removeBtn = e.target.closest('.remove-history');
+                if (removeBtn) {
+                    e.stopPropagation();
+                    const q = removeBtn.getAttribute('data-query');
+                    searchHistory = searchHistory.filter(h => h !== q);
+                    localStorage.setItem('neHub_searchHistory', JSON.stringify(searchHistory));
+                    renderHistoryDropdown();
+                    return;
+                }
+                if (item && !e.target.closest('.remove-history')) {
+                    const query = item.getAttribute('data-query');
+                    searchInput.value = query;
+                    performSearch(query);
+                    addSearchHistory(query);
+                    dropdown.classList.remove('active');
+                }
+            });
+            renderHistoryDropdown();
+
+            // ============ 筛选标签 ============
+            filterTags.forEach(t => {
+                t.addEventListener('click', function() {
+                    filterTags.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    applyAllFilters();
+                });
+            });
+
+            // ============ 语音搜索 ============
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'zh-CN';
+                recognition.interimResults = false;
+                recognition.continuous = false;
+                voiceBtn.style.display = 'flex';
+                voiceBtn.addEventListener('click', () => {
+                    if (voiceBtn.classList.contains('listening')) {
+                        recognition.abort();
+                        voiceBtn.classList.remove('listening');
+                        return;
+                    }
+                    recognition.start();
+                    voiceBtn.classList.add('listening');
+                });
+                recognition.addEventListener('result', (e) => {
+                    const transcript = e.results[0][0].transcript;
+                    searchInput.value = transcript;
+                    voiceBtn.classList.remove('listening');
+                    performSearch(transcript);
+                    addSearchHistory(transcript);
+                    showToast('🎤 语音识别完成', 'success');
+                });
+                recognition.addEventListener('error', () => voiceBtn.classList.remove('listening'));
+                recognition.addEventListener('end', () => voiceBtn.classList.remove('listening'));
+            } else {
+                voiceBtn.style.display = 'none';
+            }
+
+            // ============ 随机推荐 ============
+            randomRecBtn.addEventListener('click', () => {
+                const visibleCards = Array.from(allCards).filter(c => c.style.display !== 'none');
+                if (visibleCards.length === 0) {
+                    showToast('😕 没有可推荐的资源', 'info');
+                    return;
+                }
+                const randomCard = visibleCards[Math.floor(Math.random() * visibleCards.length)];
+                randomCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                randomCard.style.boxShadow = '0 0 30px rgba(34,197,94,0.8)';
+                randomCard.style.borderColor = 'var(--accent-green)';
+                setTimeout(() => {
+                    randomCard.style.boxShadow = '';
+                    randomCard.style.borderColor = '';
+                }, 2500);
+                const title = randomCard.querySelector('.card-title')?.textContent || '未知';
+                showToast('🎲 推荐：' + title, 'info');
+            });
+
+            // ============ 导出收藏 ============
+            function exportFavorites() {
+                if (favorites.length === 0) {
+                    showToast('⭐ 暂无收藏，请先收藏一些资源', 'info');
+                    return;
+                }
+                const bookmarks = favorites.map(fid => {
+                    const card = document.querySelector(`.card[data-id="${fid}"]`);
+                    if (!card) return null;
+                    const title = card.querySelector('.card-title')?.textContent || fid;
+                    const href = card.getAttribute('href');
+                    return { title, href };
+                }).filter(Boolean);
+                if (bookmarks.length === 0) {
+                    showToast('⚠️ 未找到有效的收藏资源', 'info');
+                    return;
+                }
+                const htmlContent = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+        <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+        <TITLE>新能源导航站 - 收藏书签</TITLE>
+        <H1>新能源导航站收藏</H1>
+        <DL><p>
+        ${bookmarks.map(b=>`<DT><A HREF="${b.href}">${b.title}</A>`).join('\n')}
+        </DL><p>`;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '新能源导航站_收藏书签_' + new Date().toISOString().slice(0,10) + '.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('📤 收藏书签已导出 (' + bookmarks.length + '个)', 'success');
+            }
+            exportFavBtn.addEventListener('click', exportFavorites);
+
+            // ============ 键盘快捷键 ============
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+T 切换主题
+                if (e.ctrlKey && e.key === 't') {
+                    e.preventDefault();
+                    themeToggle.click();
+                }
+                // Ctrl+E 导出收藏
+                if (e.ctrlKey && e.key === 'e') {
+                    e.preventDefault();
+                    exportFavorites();
+                }
+                // / 聚焦搜索
+                if (e.key === '/' && document.activeElement !== searchInput && !e.target.closest(
+                        'input,textarea,[contenteditable]')) {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                }
+                // Esc 清除搜索
+                if (e.key === 'Escape' && document.activeElement === searchInput) {
+                    searchInput.value = '';
+                    performSearch('');
+                    searchInput.blur();
+                }
+                // Esc 关闭面板
+                if (e.key === 'Escape' && recentPanel.classList.contains('visible')) {
+                    recentPanel.classList.remove('visible');
+                }
+            });
+
+            // ============ 滚动UI ============
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const percent = docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0;
+                document.getElementById('topProgressBar').style.transform = `scaleX(${percent})`;
+                const ringOffset = 138.23 * (1 - percent);
+                progressRing.style.strokeDashoffset = ringOffset;
+                if (scrollTop > 400) backToTopBtn.classList.add('visible');
+                else backToTopBtn.classList.remove('visible');
+            });
+            backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            progressRing.style.strokeDasharray = '138.23';
+            progressRing.style.strokeDashoffset = '138.23';
+
+            // ============ 初始统计 ============
+            totalCountEl.textContent = allCards.length;
+            // 初始显示快捷键提示
+            setTimeout(() => shortcutHint.classList.add('visible'), 1500);
+            setTimeout(() => shortcutHint.classList.remove('visible'), 8000);
+
+            // ============ 移动端触摸优化：卡片操作按钮常显 ============
+            if (isMobile) {
+                document.querySelectorAll('.card-actions').forEach(actions => {
+                    actions.style.opacity = '1';
+                    actions.style.transform = 'translateY(0)';
+                    actions.style.pointerEvents = 'auto';
+                });
+            }
+
+            console.log('⚡ 新能源导航站已就绪');
+            console.log('  ⌨️ 快捷键: / 搜索 | Esc 清除 | Ctrl+T 主题 | Ctrl+E 导出');
+            console.log('  📊 共收录 ' + allCards.length + ' 个资源');
+            console.log('  ⭐ 已收藏 ' + favorites.length + ' 个资源');
+        })();
+    </script>
+</body>
+</html>
